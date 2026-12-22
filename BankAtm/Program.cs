@@ -52,12 +52,16 @@ while (inputTries > 0)
         int balance = 15_000;
         string userOperationChoice = "";
         bool isValidOperationChoice;
+        // daily limit & notes amount for withdrawal
+        int dailyLimit = 10_000;
+        int notes200s = 20;
+        int notes100s = 30;
         while (userOperationChoice != "4")
 
         {
             string menu = "1. Check Balance 2. Withdraw Cash 3. Deposit Cash 4. Exit";
 
-            Console.WriteLine($"{menu}, please choose the number of the operation:");
+            Console.WriteLine($"{menu}");
 
             userOperationChoice = Console.ReadLine().Trim();
 
@@ -89,20 +93,95 @@ while (inputTries > 0)
 
                     case "2":
 
+                        // ========== WITHDRAWAL ============
 
-
-                        Console.Write("Enter amount to withdraw: ");
-
-                        string withdrawlAmount = Console.ReadLine();
-
-                        bool checkWithdrawalAmount = int.TryParse(withdrawlAmount, out int withdrawResult);
-
-                        if (checkWithdrawalAmount)
-
+                        if (notes100s == 0 && notes200s == 0)
+                        {
+                            System.Console.WriteLine("The ATM machine is out of cash for now, try again later.");
+                        }
+                        else
                         {
 
-                            System.Console.WriteLine("withdrawal amount");
+                            while (notes200s > 0 || notes100s > 0)
+                            {
 
+                                Console.Write("Enter amount to withdraw: ");
+                                string withdrawlAmountInput = Console.ReadLine();
+
+                                bool checkWithdrawalAmount = int.TryParse(withdrawlAmountInput, out int withdrawResult);
+                                bool withdrawalPossibility = true;
+                                bool isMultipleof100 = withdrawResult % 100 == 0;
+                                bool rangeOfWithdraw = withdrawResult <= 5000 && withdrawResult >= 100;
+                                bool isInBalanceLimit = withdrawResult <= balance;
+                                int numberOf200Taken = withdrawResult / 200;
+                                int remaining100s = withdrawResult % 200;
+                                int numberOf100Taken = remaining100s / 100;
+                                bool isInDailyLimit = withdrawResult <= dailyLimit;
+
+
+
+                                if (checkWithdrawalAmount)
+                                {
+                                    if (!isInBalanceLimit)
+                                    {
+                                        System.Console.WriteLine("Not enough balance amount: " + balance + " EGP");
+                                        withdrawalPossibility = false;
+
+                                    }
+                                    else if (!rangeOfWithdraw)
+                                    {
+                                        System.Console.WriteLine("Enter amount in range 5000 EGP to 100 EGP");
+                                        withdrawalPossibility = false;
+                                    }
+                                    else if (!isInDailyLimit)
+                                    {
+                                        System.Console.WriteLine("The amount exceeds your daily limit, please enter an amount less than or equal to: " + dailyLimit + " EGP");
+                                        withdrawalPossibility = false;
+                                    }
+                                    else if (!isMultipleof100)
+                                    {
+                                        System.Console.WriteLine("Please enter a multiple of 100:");
+                                        withdrawalPossibility = false;
+
+                                    }
+
+
+
+                                    if (numberOf200Taken > notes200s)
+                                    {
+                                        numberOf200Taken = notes200s;
+                                        int withdrawAmountLeft = withdrawResult - (numberOf200Taken * 200);
+                                        numberOf100Taken = withdrawAmountLeft / 100;
+                                    }
+                                    if (numberOf100Taken > notes100s)
+                                    {
+                                        System.Console.WriteLine("ATM is out of cash, please try again later");
+                                        withdrawalPossibility = false;
+
+                                    }
+
+
+
+                                    if (withdrawalPossibility)
+                                    {
+                                        notes200s -= numberOf200Taken;
+                                        notes100s -= numberOf100Taken;
+                                        dailyLimit -= withdrawResult;
+                                        balance -= withdrawResult;
+
+                                        System.Console.WriteLine($"Withdrawal done successfully your notes are: {numberOf200Taken}\n of 200 EGP notes and {numberOf100Taken} of 100 EGP notes, your balance is {balance} EGP \n your daily withdrawal limit is updated to: {dailyLimit} EGP");
+                                        break;
+
+                                    }
+
+
+                                }
+                                else
+                                {
+                                    System.Console.WriteLine("Please enter a valid number");
+                                }
+
+                            }
                         }
 
                         break;
@@ -129,26 +208,27 @@ while (inputTries > 0)
 
                         return;
 
+
+
+
+
                 }
-
-
 
             }
 
         }
 
+
+
+
+
+
+
+
+
+        return;
+
     }
-
-
-
-
-
-
-
-
-
-    return;
-
 }
 
 
