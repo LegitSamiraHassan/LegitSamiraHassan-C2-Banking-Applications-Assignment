@@ -48,14 +48,16 @@ while (inputTries > 0)
 
 
         //  ==============  ATM Services ===============
-
-        int balance = 15_000;
+        decimal openingBalance = 15_000;
+        decimal balance = 15_000;
         string userOperationChoice = "";
         bool isValidOperationChoice;
         // daily limit & notes amount for withdrawal
-        int dailyLimit = 10_000;
+        decimal dailyLimit = 10_000;
         int notes200s = 20;
         int notes100s = 30;
+        decimal totalDeposited = 0;
+
         while (userOperationChoice != "4")
 
         {
@@ -124,7 +126,7 @@ while (inputTries > 0)
                                 {
                                     if (!isInBalanceLimit)
                                     {
-                                        System.Console.WriteLine("Not enough balance amount: " + balance + " EGP");
+                                        System.Console.WriteLine($"Not enough balance amount: {balance:N2} EGP");
                                         withdrawalPossibility = false;
 
                                     }
@@ -135,7 +137,7 @@ while (inputTries > 0)
                                     }
                                     else if (!isInDailyLimit)
                                     {
-                                        System.Console.WriteLine("The amount exceeds your daily limit, please enter an amount less than or equal to: " + dailyLimit + " EGP");
+                                        System.Console.WriteLine($"The amount exceeds your daily limit, please enter an amount less than or equal to: {dailyLimit:N2} EGP");
                                         withdrawalPossibility = false;
                                     }
                                     else if (!isMultipleof100)
@@ -150,6 +152,7 @@ while (inputTries > 0)
                                     if (numberOf200Taken > notes200s)
                                     {
                                         numberOf200Taken = notes200s;
+                                        // the rest amount left to withdraw in 100s
                                         int withdrawAmountLeft = withdrawResult - (numberOf200Taken * 200);
                                         numberOf100Taken = withdrawAmountLeft / 100;
                                     }
@@ -169,7 +172,7 @@ while (inputTries > 0)
                                         dailyLimit -= withdrawResult;
                                         balance -= withdrawResult;
 
-                                        System.Console.WriteLine($"Withdrawal done successfully your notes are: {numberOf200Taken}\n of 200 EGP notes and {numberOf100Taken} of 100 EGP notes, your balance is {balance} EGP \n your daily withdrawal limit is updated to: {dailyLimit} EGP");
+                                        System.Console.WriteLine($"Withdrawal done successfully your notes are: {numberOf200Taken}\n of 200 EGP notes and {numberOf100Taken} of 100 EGP notes, your balance is {balance:N2} EGP \n your daily withdrawal limit is updated to: {dailyLimit:N2} EGP");
                                         break;
 
                                     }
@@ -189,7 +192,6 @@ while (inputTries > 0)
                     case "3":
 
                         Console.WriteLine("Enter amount to deposit: ");
-
                         string depositAmount = Console.ReadLine();
 
                         bool checkDepositAmount = int.TryParse(depositAmount, out int depositResult);
@@ -197,11 +199,59 @@ while (inputTries > 0)
                         if (checkDepositAmount)
 
                         {
+                            // ============= DEPOSIT ==============
+                            // limit per one deposit
+                            decimal depositLimit = 20_000;
+                            bool acceptBanknote;
 
-                            System.Console.WriteLine("deposit mount");
 
+                            if (depositResult == 200 || depositResult == 100)
+                            {
+                                acceptBanknote = true;
+
+                                if (totalDeposited < depositLimit)
+                                {
+                                    balance += depositResult;
+
+
+                                    if (acceptBanknote)
+                                    {
+                                        if (depositResult == 200)
+                                        {
+                                            notes200s++;
+                                        }
+                                        else if (depositResult == 100)
+                                        {
+                                            notes100s++;
+                                        }
+                                        totalDeposited += depositResult;
+                                        System.Console.WriteLine($"{notes100s} + {notes200s}");
+                                        System.Console.WriteLine($"Total deposited {totalDeposited:N2} EGP, your balance {balance:N2}");
+                                    }
+                                    else if (!acceptBanknote)
+                                    {
+                                        System.Console.WriteLine("Deposit rejected, No deposit was made");
+
+                                    }
+
+                                }
+                                else if (totalDeposited == depositLimit)
+                                {
+                                    acceptBanknote = false;
+                                    System.Console.WriteLine("You have reached the limit of deposit today");
+                                }
+                            }
+                            else
+                            {   
+                                acceptBanknote = false;
+                                System.Console.WriteLine("Deposit rejected, No deposit was made");
+
+                            }
                         }
-
+                        else
+                        {
+                            System.Console.WriteLine("Enter a banknote of 200 EGP or 100 EGP only");
+                        }
                         break;
 
                     case "4":
@@ -217,14 +267,6 @@ while (inputTries > 0)
             }
 
         }
-
-
-
-
-
-
-
-
 
         return;
 
