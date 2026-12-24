@@ -1,5 +1,6 @@
 ﻿
 using System.Collections;
+using System.Globalization;
 
 // ================= Customer Authentication ==================
 
@@ -48,15 +49,30 @@ while (inputTries > 0)
 
 
         //  ==============  ATM Services ===============
-        decimal openingBalance = 15_000;
-        decimal balance = 15_000;
+        decimal openingBalance = 15_000m;
+        decimal balance = 15_000m;
         string userOperationChoice = "";
         bool isValidOperationChoice;
         // daily limit & notes amount for withdrawal
-        decimal dailyLimit = 10_000;
+        decimal dailyLimit = 10_000m;
         int notes200s = 20;
         int notes100s = 30;
-        decimal totalDeposited = 0;
+        decimal totalWithdrawn = 0m;
+        // deposit vars
+        decimal totalDeposited = 0m;
+        string balanceState = "";
+
+        //  if (balance < openingBalance)
+        // {
+        //     balanceState = "Decreased";
+        // } else if ( balance > openingBalance)
+        // {
+        //     balanceState = "Increased";
+        // } else if (balance == openingBalance)
+        // {
+        //     balanceState = "No changes committed";
+        // }
+
 
         while (userOperationChoice != "4")
 
@@ -119,6 +135,7 @@ while (inputTries > 0)
                                 int remaining100s = withdrawResult % 200;
                                 int numberOf100Taken = remaining100s / 100;
                                 bool isInDailyLimit = withdrawResult <= dailyLimit;
+                                totalWithdrawn = numberOf100Taken * 100 + numberOf200Taken * 200;
 
 
 
@@ -225,7 +242,6 @@ while (inputTries > 0)
                                             notes100s++;
                                         }
                                         totalDeposited += depositResult;
-                                        System.Console.WriteLine($"{notes100s} + {notes200s}");
                                         System.Console.WriteLine($"Total deposited {totalDeposited:N2} EGP, your balance {balance:N2}");
                                     }
                                     else if (!acceptBanknote)
@@ -242,7 +258,7 @@ while (inputTries > 0)
                                 }
                             }
                             else
-                            {   
+                            {
                                 acceptBanknote = false;
                                 System.Console.WriteLine("Deposit rejected, No deposit was made");
 
@@ -255,7 +271,25 @@ while (inputTries > 0)
                         break;
 
                     case "4":
-
+                        if (balance < openingBalance)
+                        {
+                            balanceState = "Decreased";
+                        }
+                        else if (balance > openingBalance)
+                        {
+                            balanceState = "Increased";
+                        }
+                        else
+                        {
+                            balanceState = "No changes committed";
+                        }
+                        //  ============== session summary =============
+                        System.Console.WriteLine("========= SESSION SUMMARY========");
+                        System.Console.WriteLine($"Opening balance : {openingBalance:N2} EGP");
+                        System.Console.WriteLine($"Total Withdrawn : {totalWithdrawn}  EGP");
+                        System.Console.WriteLine($"Total deposited : {totalDeposited:N2} EGP");
+                        System.Console.WriteLine($"Final balance   : {balance:N2} EGP");
+                        System.Console.WriteLine($"Balance state   : {balanceState}.");
                         return;
 
 
