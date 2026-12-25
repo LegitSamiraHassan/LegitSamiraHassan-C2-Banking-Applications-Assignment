@@ -156,3 +156,10 @@ if (annulaInterestRateResult < 0)
     System.Console.WriteLine("Annual interest rate cannot be negative.");
     return;
 }
+decimal monthlyInterestRate = annualInterest / 12;
+
+decimal disposableIncome = Math.Round(monthlyIncomeResult - monthlyExpensesResult - monthlyDebtResult, 2);
+decimal debtPercentage = monthlyDebtResult / monthlyIncomeResult * 100;
+// decimal newInstallment = 0m;
+// decimal totalMonthDebt = monthlyDebtResult + newInstallment;
+// decimal remainingMonthlyIncome = monthlyIncomeResult - monthlyExpensesResult - totalMonthDebt;
