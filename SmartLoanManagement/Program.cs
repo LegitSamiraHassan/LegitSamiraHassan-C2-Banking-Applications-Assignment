@@ -163,3 +163,43 @@ decimal debtPercentage = monthlyDebtResult / monthlyIncomeResult * 100;
 // decimal newInstallment = 0m;
 // decimal totalMonthDebt = monthlyDebtResult + newInstallment;
 // decimal remainingMonthlyIncome = monthlyIncomeResult - monthlyExpensesResult - totalMonthDebt;
+
+// PLAN A - FLAT INTEREST 
+
+// P = requested loan amount (roundRequestedAmount)
+// n = duration in months (durationResult)
+// r = monthly interest rate = (annualRatePercent / 100m) / 12m
+
+decimal totalFlatInterest = requestedAmountResult * annualInterest * durationResult / 12;
+decimal monthlyInstallmentFlatInterest = (roundRequestedAmount + totalFlatInterest) / durationResult;
+decimal roundFlatInstallment = Math.Round(monthlyInstallmentFlatInterest, 2);
+decimal totalRepaymentFlatInterest = roundRequestedAmount + totalFlatInterest;
+
+
+// PLAN B - REDUCING BALANCE 
+// payment is the monthly interest 
+decimal totalReducingInterest = Convert.ToInt32(roundRequestedAmount * monthlyInterestRate);
+decimal monthRatePlusOne = 1 + monthlyInterestRate;
+decimal monthlyInstallmentReducingInterest = roundRequestedAmount * monthlyInterestRate * (decimal)Math.Pow((double)(1 + monthlyInterestRate), durationResult) /
+(((decimal)Math.Pow((double)monthRatePlusOne, durationResult)) - 1);
+decimal roundReducingInstallment = Math.Round(monthlyInstallmentReducingInterest, 2);
+decimal totalRepaymentReducingInterest = roundRequestedAmount + totalReducingInterest;
+
+if (monthlyInterestRate == 0)
+{
+    monthlyInstallmentReducingInterest = roundRequestedAmount / durationResult;
+}
+
+decimal totalInterestDiff =  Math.Abs(totalFlatInterest - totalReducingInterest);
+decimal monthlyInstallmentDiff = Math.Abs(roundFlatInstallment - roundReducingInstallment);
+decimal totalRepaymentDiff = Math.Abs(totalRepaymentFlatInterest - totalRepaymentReducingInterest);
+string lowerCost = totalRepaymentReducingInterest < totalRepaymentFlatInterest ? "Reducing Balance" :
+                    totalRepaymentFlatInterest < totalReducingInterest ? "Flat Interest" :
+                    "Both Are Equal";
+
+System.Console.WriteLine("FINANCIAL PLAN COMPARISON");
+System.Console.WriteLine("EGP                      Flat Interest    Reducing Balance     Difference");
+System.Console.WriteLine($"Monthly Installment :    {roundFlatInstallment:N2}         {roundReducingInstallment:N2}      {monthlyInstallmentDiff:N2}");
+System.Console.WriteLine($"Total Interest :         {totalFlatInterest:N2}          {totalReducingInterest:N2}          {totalInterestDiff:N2}");
+System.Console.WriteLine($"Total Repayment :        {totalRepaymentFlatInterest:N2}          {totalRepaymentReducingInterest:N2}          {totalRepaymentDiff:N2}"); 
+System.Console.WriteLine($"Lower Total Cost:          {lowerCost} ");
